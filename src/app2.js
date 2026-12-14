@@ -211,14 +211,16 @@ async function exportCsv(){
   const rows=[['메뉴','폴더','생산량','개당원가','판매가','원가율%','개당마진','월판매량','월재료비','월매출','월마진']];
   d.forEach(x=>rows.push([x.r.name,x.r.folder||'',num(x.r.outputQty),x.e.cost.toFixed(2),num(x.r.price),
     x.e.cr.toFixed(2),x.e.margin.toFixed(2),x.q,x.cost.toFixed(2),x.rev.toFixed(2),x.margin.toFixed(2)]));
-  downloadFile('kitchencost-report-'+today()+'.csv', rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'), 'text/csv');
-  toast('CSV 내보내기 완료 (Pro 기능 무료 개방)');
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const ok=await downloadFile('rockcost-report-'+today()+'.csv', csv, 'text/csv');
+  if(ok!==false) toast('CSV 내보내기 완료 (Pro 기능 무료 개방)');
 }
 function downloadFile(name,text,mime){
-  if(xlIsNative()){ xlSaveText(name,text,mime); return; }
+  if(xlIsNative()) return xlSaveText(name,text,mime);
   const b=new Blob([text],{type:mime+';charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},800);
+  return Promise.resolve(true);
 }
 
 /* ---------- settings ---------- */

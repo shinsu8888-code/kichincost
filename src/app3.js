@@ -278,7 +278,7 @@ document.addEventListener('click',ev=>{
       break;
     }
     case 'exportCsv': exportCsv(); break;
-    case 'backup': downloadFile('kitchencost-backup-'+today()+'.json', JSON.stringify(S,null,2),'application/json'); toast('백업 파일을 만들었습니다'); break;
+    case 'backup': downloadFile('rockcost-backup-'+today()+'.json', JSON.stringify(S,null,2),'application/json').then(ok=>{ if(ok!==false) toast('백업 파일을 만들었습니다'); }); break;
     case 'restore': { const f=$('#fileIn'); if(f) f.click(); break; }
     case 'resetSeed': if(confirm('현재 데이터를 지우고 예시 데이터를 넣을까요?')){
         localStorage.removeItem(KEY); S=blank(); seed(); render(); toast('예시 데이터를 넣었습니다'); } break;

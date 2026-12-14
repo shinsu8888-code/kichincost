@@ -60,7 +60,7 @@ async function xlSaveAndReport(wb, filename, okMsg){
 async function xlSaveText(name, text, mime){
   if(!xlIsNative()) return false;
   const r=await xlWrite(name, xlB64(text));
-  if(r.err){ toast(r.err); return true; }
+  if(r.err){ toast(r.err); return false; }
   const shared=await xlShare(r.uri);
   xlDoneSheet('내보내기 완료', r, shared);
   return true;

@@ -206,7 +206,7 @@ function viewReport(){
   h+='<div class="note" style="margin-top:14px">이 리포트는 <b>입력한 재료비·수수료</b> 기준입니다. 인건비·월세·공과금·세금은 포함되지 않습니다.</div>';
   return h;
 }
-function exportCsv(){
+async function exportCsv(){
   const d=monthlyData();
   const rows=[['메뉴','폴더','생산량','개당원가','판매가','원가율%','개당마진','월판매량','월재료비','월매출','월마진']];
   d.forEach(x=>rows.push([x.r.name,x.r.folder||'',num(x.r.outputQty),x.e.cost.toFixed(2),num(x.r.price),
@@ -215,6 +215,7 @@ function exportCsv(){
   toast('CSV 내보내기 완료 (Pro 기능 무료 개방)');
 }
 function downloadFile(name,text,mime){
+  if(xlIsNative()){ xlSaveText(name,text,mime); return; }
   const b=new Blob([text],{type:mime+';charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},800);

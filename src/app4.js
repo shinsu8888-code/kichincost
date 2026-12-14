@@ -38,7 +38,7 @@ function parseCsv(text){
 }
 
 /* ---------- template ---------- */
-function xlTemplate(){
+async function xlTemplate(){
   const rows=[['재료명','구매수량','단위','구매가격'],
     ['밀가루(중력분)',1,'kg',2200],
     ['무염버터',450,'g',8900],
@@ -53,12 +53,11 @@ function xlTemplate(){
   const g=[['단위코드','의미']].concat(Object.keys(UNITS).map(k=>[k,UNITS[k].label]));
   const gs=X.utils.aoa_to_sheet(g); gs['!cols']=[{wch:12},{wch:16}];
   X.utils.book_append_sheet(wb,gs,'단위안내');
-  X.writeFile(wb,'rockcost_재료_템플릿.xlsx');
-  toast('엑셀 템플릿을 내려받았습니다');
+  await xlSaveAndReport(wb,'rockcost_재료_템플릿.xlsx','엑셀 템플릿을 내려받았습니다');
 }
 
 /* ---------- export ingredients ---------- */
-function xlExportIngredients(){
+async function xlExportIngredients(){
   const rows=[['재료명','구매수량','단위','구매가격','단위원가']];
   S.ingredients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach(i=>{
     rows.push([i.name,num(i.buyQty),i.unit,num(i.buyPrice),r2(ingBaseCost(i))]);
@@ -68,12 +67,11 @@ function xlExportIngredients(){
   const X=window.XLSX, wb=X.utils.book_new();
   const ws=X.utils.aoa_to_sheet(rows); ws['!cols']=[{wch:24},{wch:10},{wch:9},{wch:12},{wch:12}];
   X.utils.book_append_sheet(wb,ws,'재료');
-  X.writeFile(wb,'rockcost_재료_'+today()+'.xlsx');
-  toast('엑셀로 내보냈습니다');
+  await xlSaveAndReport(wb,'rockcost_재료_'+today()+'.xlsx','엑셀로 내보냈습니다');
 }
 
 /* ---------- export recipes ---------- */
-function xlExportRecipes(){
+async function xlExportRecipes(){
   if(!S.recipes.length){ toast('내보낼 레시피가 없습니다'); return; }
   const s1=[['메뉴','폴더','생산량','개당원가','판매가','원가율%','개당마진','월판매량','월매출','월마진']];
   S.recipes.forEach(r=>{
@@ -95,8 +93,7 @@ function xlExportRecipes(){
   X.utils.book_append_sheet(wb,w1,'레시피요약');
   const w2=X.utils.aoa_to_sheet(s2); w2['!cols']=[{wch:20},{wch:9},{wch:22},{wch:9},{wch:8},{wch:11}];
   X.utils.book_append_sheet(wb,w2,'레시피재료');
-  X.writeFile(wb,'rockcost_원가표_'+today()+'.xlsx');
-  toast('원가표를 내보냈습니다');
+  await xlSaveAndReport(wb,'rockcost_원가표_'+today()+'.xlsx','원가표를 내보냈습니다');
 }
 
 /* ---------- import ---------- */

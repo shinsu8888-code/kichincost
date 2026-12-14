@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">rockcost</string>
+    <string name="title_activity_main">rockcost</string>
+    <string name="package_name">com.rockcost.app</string>
+    <string name="custom_url_scheme">com.rockcost.app</string>
+</resources>

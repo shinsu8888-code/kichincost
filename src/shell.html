@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>rockcost · 레시피 원가 계산기</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff7a1a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#191b1f; --sub:#6b7280; --line:#e9eaee;
+  --accent:#ff7a1a; --accent2:#fff3ea; --good:#0f9d58; --bad:#e5484d; --radius:16px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.45;
+  padding-bottom:calc(66px + env(safe-area-inset-bottom));
+}
+#topbar{
+  position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px 10px; background:rgba(244,245,247,.92); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{font-weight:800; font-size:17px; letter-spacing:-.3px; display:flex; align-items:center; gap:6px}
+.brand .tag{font-size:10px; font-weight:800; background:var(--ink); color:#fff; padding:2px 6px; border-radius:6px; letter-spacing:.5px}
+#topActions{display:flex; gap:8px}
+main{max width:720px; margin:0 auto; padding:14px 14px 24px; width:100%}
+@media(min-width:760px){ main{max-width:760px} }
+h2.sec{font-size:13px; font-weight:700; color:var(--sub); margin:18px 4px 8px; letter-spacing:-.1px}
+.card{background:var(--card); border-radius:var(--radius); padding:14px; box-shadow:0 1px 2px rgba(16,24,40,.05); border:1px solid var(--line)}
+.card + .card{margin-top:10px}
+.row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.muted{color:var(--sub); font-size:12.5px}
+.big{font-size:22px; font-weight:800; letter-spacing:-.5px}
+.mono{font-variant-numeric:tabular-nums}
+.pill{display:inline-block; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; background:#f2f3f5; color:#4b5563}
+.pill.acc{background:var(--accent2); color:#c2550d}
+.pill.good{background:#e9f7ef; color:#0b7a44}
+.pill.bad{background:#fdecec; color:#c0272b}
+button{font-family:inherit; font-size:14px; border:0; background:none; color:inherit; cursor:pointer}
+.btn{background:var(--accent); color:#fff; font-weight:700; padding:11px 15px; border-radius:12px; font-size:14px}
+.btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line); font-weight:600}
+.btn.dark{background:var(--ink); color:#fff}
+.btn.sm{padding:7px 11px; font-size:12.5px; border-radius:10px}
+.btn.wide{display:block; width:100%; text-align:center}
+.fab{position:fixed; right:18px; bottom:calc(80px + env(safe-area-inset-bottom)); width:54px; height:54px; border-radius:50%;
+  background:var(--accent); color:#fff; font-size:28px; font-weight:300; line-height:52px; text-align:center;
+  box-shadow:0 8px 20px rgba(255,122,26,.4); z-index:25}
+input,select,textarea{font-family:inherit; font-size:15px; width:100%; padding:11px 12px; border:1px solid var(--line);
+  border-radius:11px; background:#fff; color:var(--ink); outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label.fld{display:block; margin-bottom:11px}
+label.fld > span.lb{display:block; font-size:12px; font-weight:700; color:var(--sub); margin:0 0 5px 2px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px}
+.sep{height:1px; background:var(--line); margin:12px 0}
+#tabs{position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; background:rgba(255,255,255,.97);
+  border-top:1px solid var(--line); backdrop-filter:blur(10px); padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1; padding:9px 2px 8px; font-size:10.5px; font-weight:700; color:#9aa1ab; display:flex; flex-direction:column; align-items:center; gap:3px}
+#tabs button .ic{font-size:17px; line-height:1}
+#tabs button.on{color:var(--accent)}
+.bar{height:7px; border-radius:99px; background:#eef0f3; overflow:hidden; min-width:60px; flex:1}
+.bar > i{display:block; height:100%; background:var(--accent); border-radius:99px}
+.lines{display:flex; flex-direction:column; gap:8px}
+.line{display:grid; grid-template-columns:1fr 84px 46px 30px; gap:6px; align-items:center}
+.line input, .line select{padding:9px 9px; font-size:13.5px; border-radius:10px}
+.line .u{font-size:12px; color:var(--sub); text-align:center}
+.line .x{color:#c0c4cb; font-size:17px; padding:0}
+#modal{position:fixed; inset:0; z-index:60; display:none; background:rgba(16,20,28,.35)}
+#modal.on{display:block}
+.sheet{position:absolute; inset:0; background:var(--bg); display:flex; flex-direction:column}
+.sheet header{position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; padding:13px 16px;
+  background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); backdrop-filter:blur(10px); z-index:2}
+.sheet header b{font-size:16px}
+.sheet .body{overflow-y:auto; padding:14px 14px 110px; flex:1; max-width:720px; width:100%; margin:0 auto}
+.sheet footer{position:absolute; bottom:0; left:0; right:0; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97); border-top:1px solid var(--line); display:flex; gap:8px; align-items:center; backdrop-filter:blur(10px)}
+.empty{text-align:center; padding:46px 18px; color:var(--sub)}
+.empty .em{font-size:34px; margin-bottom:10px}
+.kv{display:flex; justify-content:space-between; padding:7px 0; font-size:14px}
+.kv b{font-variant-numeric:tabular-nums}
+.hl{background:linear-gradient(180deg,transparent 62%, #ffe1c6 62%)}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th,td{text-align:right; padding:8px 6px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11.5px; color:var(--sub); font-weight:700}
+.chips{display:flex; gap:7px; overflow-x:auto; padding:2px 2px 8px; -ms-overflow-style:none; scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap; padding:7px 12px; border-radius:999px; background:#fff; border:1px solid var(--line); font-size:12.5px; font-weight:600; color:#4b5563}
+.chip.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(86px + env(safe-area-inset-bottom)); background:#191b1f; color:#fff;
+  padding:10px 16px; border-radius:11px; font-size:13px; z-index:90; opacity:0; transition:.25s; pointer-events:none; max-width:88vw; text-align:center}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+.sw{position:relative; width:44px; height:26px; border-radius:99px; background:#dfe2e7; transition:.2s; flex:0 0 auto}
+.sw.on{background:var(--accent)}
+.sw i{position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on i{left:21px}
+.note{font-size:12px; color:var(--sub); background:#fafbfc; border:1px dashed var(--line); border-radius:12px; padding:11px 12px}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="brand">rockcost <span class="tag">FREE</span></div>
+  <div id="topActions"></div>
+</div>
+<main id="view"></main>
+<nav id="tabs">
+  <button data-tab="recipes" class="on"><span class="ic">🍰</span>레시피</button>
+  <button data-tab="ingredients"><span class="ic">🧾</span>재료</button>
+  <button data-tab="semis"><span class="ic">🥣</span>반제품</button>
+  <button data-tab="calc"><span class="ic">🧮</span>계산기</button>
+  <button data-tab="report"><span class="ic">📊</span>리포트</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>설정</button>
+</nav>
+<div id="modal"></div>
+<div id="toast" class="toast"></div>

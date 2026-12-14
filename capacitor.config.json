@@ -1,0 +1,11 @@
+{
+  "appId": "com.rockcost.app",
+  "appName": "rockcost",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -33,15 +33,17 @@ async function xlWrite(name, data){
 }
 function xlShare(uri){
   const SH=xlNativePlugin('Share');
-  if(!SH || !uri) return Promise.resolve(false);
+  if(XL_LAST) XL_LAST.shareErr='';
+  if(!SH || !uri){ if(XL_LAST) XL_LAST.shareErr='공유 모듈을 불러오지 못했습니다'; return Promise.resolve(false); }
   return SH.share({title:(XL_LAST&&XL_LAST.name)||'rockcost', files:[uri], dialogTitle:'저장하거나 보낼 곳을 고르세요'})
-    .then(()=>true).catch(()=>false);
+    .then(()=>true)
+    .catch(e=>{ if(XL_LAST) XL_LAST.shareErr=(e&&e.message)?e.message:String(e||'알 수 없는 오류'); return false; });
 }
 function xlDoneSheet(title, r, shared){
   const h='<div class="card">'+
     '<div class="muted">파일 이름</div><div style="word-break:break-all;margin:2px 0 12px"><b>'+esc(r.name)+'</b></div>'+
     '<div class="muted">앱 안 저장 위치</div><div style="word-break:break-all;margin:2px 0 12px">'+esc(r.path)+'</div>'+
-    (shared?'<span class="pill good">공유 시트를 열었습니다</span>':'<span class="pill bad">공유 시트를 열지 못했습니다</span>')+
+    (shared?'<span class="pill good">공유 시트를 열었습니다</span>':'<span class="pill bad">공유 시트를 열지 못했습니다</span>'+(XL_LAST&&XL_LAST.shareErr?'<div class="muted" style="margin-top:6px">사유: '+esc(XL_LAST.shareErr)+'</div>':''))+
     '<div class="note" style="margin-top:12px">공유 시트에서 <b>파일</b>(내 파일·다운로드)이나 <b>드라이브</b>를 고르면 그곳에 실제 파일이 저장됩니다. 시트를 그냥 닫으면 위 앱 폴더에만 남습니다. PC로 옮길 때는 카카오톡 <b>나에게 보내기</b>나 메일이 가장 빠릅니다.</div>'+
     '<button class="btn wide" style="margin-top:12px" data-act="xlReshare">공유 시트 다시 열기</button>'+
     '</div>';

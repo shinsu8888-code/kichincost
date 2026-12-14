@@ -15,7 +15,7 @@ let S=null, TAB='recipes', Q='', SORT='recent', FOLDER='all';
 
 /* ---------- utils ---------- */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
 function nf(v,d=0){ if(!isFinite(v)) return '0';
   return Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function money(v){

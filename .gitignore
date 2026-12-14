@@ -8,7 +8,7 @@ android/.gradle/
 .env
 .env.*
 rockcost-src.zip
-v*.js
+/v[0-9]*.js
 probe*.js
 vtest.js
 .DS_Store
